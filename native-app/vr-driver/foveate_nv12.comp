@@ -1,0 +1,40 @@
+#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(binding=0) uniform sampler2D leftEye;
+layout(binding=1) uniform sampler2D rightEye;
+layout(std430,binding=2) buffer Output { uint pixels[]; };
+layout(push_constant) uniform Parameters { ivec4 sizes; ivec4 layoutInfo; vec4 leftBounds; vec4 rightBounds; vec4 leftFov; vec4 rightFov; vec4 renderQ; vec4 curve; } p;
+// Diagnostic (layoutInfo.z!=0): grid at equal tangent spacing in each eye's real projection
+// (fov = up,down,left,right tangents). Straight lines + fused red crosses = geometry correct.
+vec3 pattern(int eye,vec2 uv){vec4 f=eye==0?p.leftFov:p.rightFov;vec2 tn=vec2(mix(-f.z,f.w,uv.x),mix(-f.x,f.y,uv.y));
+ vec2 px=vec2((f.z+f.w)/float(p.sizes.z),(f.x+f.y)/float(p.sizes.w));vec2 d=abs(fract(tn*4.+.5)-.5)/4.;
+ vec3 c=vec3(.08);if(d.x<1.5*px.x||d.y<1.5*px.y)c=vec3(.9);
+ if((abs(tn.x)<4.*px.x&&abs(tn.y)<.15)||(abs(tn.y)<4.*px.y&&abs(tn.x)<.15))c=vec3(1,0,0);
+ if(abs(length(tn)-.5)<2.*px.x)c=vec3(0,1,0);
+ if(p.layoutInfo.z==2){ // world-locked sky sphere using the declared render pose
+  vec3 dir=normalize(vec3(tn.x,-tn.y,-1.));vec4 q=p.renderQ;vec3 t2=2.*cross(q.xyz,dir);vec3 w=dir+q.w*t2+cross(q.xyz,t2);
+  float yaw=degrees(atan(w.x,-w.z)),pitch=degrees(asin(clamp(w.y,-1.,1.)));float th=.12;c=vec3(.05,.05,.12);
+  if(abs(fract(yaw/10.+.5)-.5)*10.<th||abs(fract(pitch/10.+.5)-.5)*10.<th)c=vec3(.85);
+  if(abs(pitch)<th*2.)c=vec3(1,1,0);if(abs(yaw)<1.5&&abs(pitch)<1.5)c=vec3(1,0,0);}
+ return c;}
+// Inverse of the client's defoveation mesh: screen border B maps to texture border C (VD 1.34.18: B=.25, C=.125).
+float expandCoord(float t){float B=p.curve.x,C=p.curve.y;return t<C?B*sqrt(t/C):t>1.-C?1.-B*sqrt((1.-t)/C):B+(t-C)*(1.-2.*B)/(1.-2.*C);}
+vec3 sampleEye(int eye,ivec2 xy){
+ vec2 t=(vec2(xy)+.5)/vec2(p.sizes.xy);
+ // layoutInfo.w!=0: linear (no fixed foveation) for client-contract diagnostics
+ vec2 raw=floor((p.layoutInfo.w!=0?t:vec2(expandCoord(t.x),expandCoord(t.y)))*vec2(p.sizes.zw));
+ if(p.layoutInfo.z!=0)return pattern(eye,(raw+.5)/vec2(p.sizes.zw));
+ vec4 bounds=eye==0?p.leftBounds:p.rightBounds;
+ vec2 uv=mix(bounds.xy,bounds.zw,(raw+.5)/vec2(p.sizes.zw));
+ return eye==0?textureLod(leftEye,uv,0).rgb:textureLod(rightEye,uv,0).rgb;
+}
+vec3 yuv(vec3 c){return vec3(dot(c,vec3(.2126,.7152,.0722)),dot(c,vec3(-.114572,-.385428,.5))+.5,dot(c,vec3(.5,-.454153,-.045847))+.5);}
+void main(){
+ ivec2 xy=ivec2(gl_GlobalInvocationID.xy)*ivec2(4,2);int eye=int(gl_GlobalInvocationID.z);
+ if(xy.x>=p.sizes.x||xy.y>=p.sizes.y)return;
+ vec3 c[8];for(int y=0;y<2;y++)for(int x=0;x<4;x++)c[y*4+x]=yuv(sampleEye(eye,xy+ivec2(x,y)));
+ uint base=uint(eye*p.layoutInfo.y/4);int pitch=p.layoutInfo.x;
+ for(int y=0;y<2;y++)pixels[base+uint(((xy.y+y)*pitch+xy.x)/4)]=packUnorm4x8(vec4(c[y*4].x,c[y*4+1].x,c[y*4+2].x,c[y*4+3].x));
+ vec2 a=(c[0].yz+c[1].yz+c[4].yz+c[5].yz)*.25,b=(c[2].yz+c[3].yz+c[6].yz+c[7].yz)*.25;
+ pixels[base+uint((pitch*p.sizes.y+(xy.y/2)*pitch+xy.x)/4)]=packUnorm4x8(vec4(a,b));
+}

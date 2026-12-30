@@ -6,9 +6,10 @@ I started Astriq because I use Linux and wanted to keep using Virtual Desktop on
 
 This is an independent, non-commercial community project. **AI tools helped develop the entire project.** [Development and credits](#development-and-credits) explains how the work was done.
 
-> [!NOTE]
-> **Documentation preview · Astriq 1.0.2**<br>
-> This repository currently contains the guide and screenshots. There is no public Astriq installer or source package here yet. The steps below describe the test build. You need your own licensed copy of [Virtual Desktop](https://www.vrdesktop.net/) on the headset.
+**[Download the v1.0.2 source](https://github.com/lak1z-azk/mcw-astriq-linux/releases/tag/v1.0.2)** · **[Build on Linux](docs/BUILD.md)** · **[Contribute](CONTRIBUTING.md)** · **[MIT License](LICENSE)**
+
+> [!IMPORTANT]
+> This is a source release. Build Astriq locally using your own copy of the official macOS Streamer installer. You need a licensed copy of [Virtual Desktop](https://www.vrdesktop.net/) on the headset. The proprietary libraries and AppImages containing them are excluded from this release.
 
 [Connect your Quest](#connect-your-quest) · [Enable SteamVR](#enable-steamvr) · [Mirror the headset](#mirror-the-headset) · [Version history](#version-history) · [Report a problem](#report-a-problem)
 
@@ -26,7 +27,7 @@ For desktop use, you can leave SteamVR and the bridge off. Connecting the headse
 
 ## Connect your Quest
 
-1. Put your Linux PC and Quest on the same local network. Start the Astriq AppImage on the PC.
+1. Put your Linux PC and Quest on the same local network. After [building Astriq](docs/BUILD.md), run `./run.sh` from the project directory with your virtual environment active, or open your locally built AppImage.
 2. In **Accounts**, enter your Meta username (not your email address). Click **Save accounts**.
 3. Open **Virtual Desktop** on the headset, select your PC under **Computers** and choose **Connect**.
 4. Check **Overview** on the PC for connection status, latency and the active encoder.
@@ -61,7 +62,7 @@ When you request PC VR, Astriq can register its OpenVR driver and select SteamVR
 
 ## Mirror the headset
 
-To show someone how you navigate Virtual Desktop, open **Overview → Mirror Quest…**. This optional feature works independently of SteamVR.
+To show someone how you navigate Virtual Desktop, open **Overview → Mirror Quest…**. This optional feature works independently of SteamVR. For a source checkout, [prepare the viewer tools](docs/BUILD.md#4-optional-quest-viewer) first.
 
 - **Already connected through ADB** — Leave the address blank and choose **Start mirror**. Astriq looks for one authorized Quest.
 - **Wireless debugging available** — Use **Pair with code…** with the pairing address and code shown on the headset. If automatic detection fails, use the connection IP and port shown by Wireless debugging. The pairing port and connection port can differ.
@@ -80,11 +81,27 @@ The 1.0.2 interface and AppImage passed local startup and settings checks. The u
 
 ## Version history
 
-| Test build | Changes |
+| Version | Changes |
 | --- | --- |
-| **1.0.2** | Added local Quest mirroring through scrcpy and ADB, wireless pairing where supported, optional USB setup and a full-capture view. Moved Meta Casting into the same dialog. |
+| **1.0.2** | First public source release. Supports both tested media reader APIs in the 1.34.25 installer. Added local Quest mirroring through scrcpy and ADB, wireless pairing where supported, optional USB setup and a full-capture view. Moved Meta Casting into the same dialog. |
 | **1.0.1** | Fixed a launch failure caused by looking for Valve’s compatibility libraries in an outdated location. Added Steam library discovery across drives, PC VR setup guidance and a Meta Casting shortcut. |
 | **1.0.0** | First MCW Astriq build with a native Linux sidebar, connection overview, account setup, audio and video controls, diagnostics and the SteamVR bridge. |
+
+## Source and contributions
+
+You can fork Astriq, study the code, modify it for your own setup or share improvements through a pull request. You are welcome to keep your changes in your own fork. If a fix could help other Linux users, see [Contributing](CONTRIBUTING.md) for the test commands and review process.
+
+| Where to look | What you will find |
+| --- | --- |
+| [native-app](native-app) | Python and Qt interface, settings, clipboard, Quest viewer and tests |
+| [src/VDStreamer](src/VDStreamer) | C# streaming backend, local API, desktop capture, audio and input |
+| [Linux/VR](src/VDStreamer/Linux/VR) | Steam library discovery, OpenXR selection, tracking and video bridge |
+| [native-app/vr-driver](native-app/vr-driver) | C++ OpenVR driver, capture helper, GPU shader and native tests |
+| [src/VendorTool](src/VendorTool) | Local preparation of the separately supplied protocol libraries |
+
+## License
+
+MCW Astriq source is available under the [MIT License](LICENSE). Keep the copyright and permission notices when sharing copies or substantial portions of the software. The original Linux port retains its copyright notice. [Third-party components](THIRD_PARTY.md) keep their own terms. In particular, do not redistribute a locally built package containing the proprietary Virtual Desktop libraries.
 
 ## Development and credits
 

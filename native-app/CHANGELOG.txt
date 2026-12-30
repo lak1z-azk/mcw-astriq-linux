@@ -1,0 +1,32 @@
+MCW Astriq 1.0.2 — 2026-12-30
+
+- Mirror Quest video through bundled scrcpy 5.2 and ADB. Supports wireless pairing where available, direct IP, authorized device detection and optional USB setup.
+- Meta Casting is available inside Mirror Quest.
+
+MCW Astriq 1.0.1 — 2026-12-30
+
+- Resolve SteamVR and Valve SSL libraries across registered Steam libraries and custom install folders.
+- Add a Quest casting shortcut and PC VR setup guidance to Overview.
+- Retain Virtual Desktop 1.34.25 and the existing VR driver and capture helper.
+
+MCW Astriq 1.0.0 — 2026-11-04
+
+First MCW-branded release, based on the earlier VDStreamer Native Linux 1.5.15 build.
+
+- New MCW Astriq name, original SVG icon and native Linux launcher identity.
+- English interface with a left navigation rail: Overview, Accounts, Settings and Diagnostics.
+- Redesigned overview with a connection area, live headset/latency/FPS readouts and stream/runtime details.
+- Meta Quest account first, connection instructions and expandable other platforms.
+- Unified Settings: two-column video controls, right-aligned switches, sticky section links and save footer.
+- Panel headings are fully inside their containers; border-overlapping group-box titles removed.
+- English tray actions, notifications, settings, About dialog and backend notices.
+- Central MCW Dark Tech theme matched to Solviq/Orvein: graphite/navy, cyan/teal,
+  thin borders, compact controls and monospaced status readouts.
+- Shared product/version definition drives the GUI, backend metadata and AppImage.
+- Existing accounts, preferences, IPC and driver registration paths remain compatible.
+- Working VR geometry, GPU video, controller, audio and focus-safe clipboard paths retained.
+
+Verified: native UI integration, English labels, sidebar and unified settings at 1180x800 and 920x640,
+settings persistence, immediate audio-mode switching, final FUSE AppImage/version/WM_CLASS,
+private clipboard provider, single instance, clean exit, audio routing and typing focus.
+Physical headset validation of the branded 1.0.0 package remains pending.
