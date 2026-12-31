@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+base="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export VDSTREAMER_BACKEND="$base/usr/lib/vdstreamer/vdstreamer"
+export VDSTREAMER_VR_CAPTURE_HELPER="$base/usr/lib/vdstreamer/vdvr-capture-helper"
+export VDSTREAMER_VR_DRIVER_DIR="$base/usr/lib/vdstreamer/openvr-driver"
+export VDSTREAMER_ICON="$base/mcw-astriq.svg"
+export VDSTREAMER_APPIMAGE=1 VDSTREAMER_NATIVE_GUI=1 QT_QPA_PLATFORM=xcb
+unset PYTHONHOME PYTHONPATH QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
+case "${1:-}" in
+  --version|version) echo 'MCW Astriq 1.0.2'; exit 0 ;;
+esac
+exec python3 -I -S -B "$base/usr/lib/mcw-astriq/first_run.py" "$@"

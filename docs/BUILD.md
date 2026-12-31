@@ -1,6 +1,6 @@
 # Build MCW Astriq 1.0.2 on Linux
 
-This is a manual source build for Linux x86_64. The desktop streamer can run without the C++ driver. Build the driver for PC VR. Local AppImage packaging is optional.
+For a ready-to-run build, see [Releases](https://github.com/lak1z-azk/mcw-astriq-linux/releases/latest). These instructions cover manual source builds for Linux x86_64. The desktop streamer can run without the C++ driver. Build the driver for PC VR. Local AppImage packaging is optional.
 
 ## 1. Prepare the checkout
 
@@ -78,3 +78,9 @@ sha256sum -c MCW-Astriq-1.0.2-x86_64.AppImage.sha256
 ```
 
 The packaging script writes a local file only. It never creates a Git tag or publishes a release.
+
+## 6. Public AppImage packaging
+
+The public release asset uses the [packaging/public](../packaging/public) wrapper from the main branch and the v1.0.2 app code. It omits the installer, extracted vendor libraries, Qt wheels and scrcpy archive. The first-run launcher downloads and verifies these separately.
+
+For the public layout, use a checkout containing the wrapper. Complete steps 1–3 and prepare the AppImage tools, ImageMagick and desktop-file-utils as in step 5. Use the same Streamer package revision as the launcher. Run `python packaging/public/package.py` from the project root. The result and checksum appear in `dist/public/`. This command does not publish anything. Keep the personal package from section 5 private.

@@ -6,10 +6,21 @@ I started Astriq because I use Linux and wanted to keep using Virtual Desktop on
 
 This is an independent, non-commercial community project. **AI tools helped develop the entire project.** [Development and credits](#development-and-credits) explains how the work was done.
 
-**[Download the v1.0.2 source](https://github.com/lak1z-azk/mcw-astriq-linux/releases/tag/v1.0.2)** · **[Build on Linux](docs/BUILD.md)** · **[Contribute](CONTRIBUTING.md)** · **[MIT License](LICENSE)**
+**[Download the latest Linux AppImage](https://github.com/lak1z-azk/mcw-astriq-linux/releases/download/v1.0.2/MCW-Astriq-1.0.2-x86_64.AppImage)** · [Release notes and checksums](https://github.com/lak1z-azk/mcw-astriq-linux/releases/latest) · [Build from source](docs/BUILD.md) · [Contribute](CONTRIBUTING.md) · [MIT License](LICENSE)
 
-> [!IMPORTANT]
-> This is a source release. Build Astriq locally using your own copy of the official macOS Streamer installer. You need a licensed copy of [Virtual Desktop](https://www.vrdesktop.net/) on the headset. The proprietary libraries and AppImages containing them are excluded from this release.
+## Run the AppImage
+
+Download the AppImage and [SHA-256 file](https://github.com/lak1z-azk/mcw-astriq-linux/releases/download/v1.0.2/MCW-Astriq-1.0.2-x86_64.AppImage.sha256) into the same folder. Open a terminal there and run the following.
+
+```bash
+sha256sum -c MCW-Astriq-1.0.2-x86_64.AppImage.sha256 &&
+chmod +x MCW-Astriq-1.0.2-x86_64.AppImage &&
+./MCW-Astriq-1.0.2-x86_64.AppImage
+```
+
+**First launch** asks permission to download Qt for Python from PyPI, the official Streamer package from Virtual Desktop and scrcpy with ADB from Genymobile. Allow around 200 MB of downloads. Astriq verifies each file against a pinned SHA-256 digest and prepares the components under `$XDG_DATA_HOME/mcw-astriq/1.0.2` (normally `~/.local/share/mcw-astriq/1.0.2`). Subsequent launches reuse this folder. You need a licensed copy of [Virtual Desktop](https://www.vrdesktop.net/) on the headset.
+
+Use Linux x86_64 with Python 3.10–3.15, X11 or XWayland, FUSE and the [desktop streaming dependencies](docs/BUILD.md#1-prepare-the-checkout). No compiler or .NET SDK is required for the AppImage. If the setup dialog does not appear, run `./MCW-Astriq-1.0.2-x86_64.AppImage --setup` in a terminal to download the components, then start the app normally.
 
 [Connect your Quest](#connect-your-quest) · [Enable SteamVR](#enable-steamvr) · [Mirror the headset](#mirror-the-headset) · [Version history](#version-history) · [Report a problem](#report-a-problem)
 
@@ -27,7 +38,7 @@ For desktop use, you can leave SteamVR and the bridge off. Connecting the headse
 
 ## Connect your Quest
 
-1. Put your Linux PC and Quest on the same local network. After [building Astriq](docs/BUILD.md), run `./run.sh` from the project directory with your virtual environment active, or open your locally built AppImage.
+1. Put your Linux PC and Quest on the same local network. Open the AppImage or run `./run.sh` in your source checkout with the virtual environment active.
 2. In **Accounts**, enter your Meta username (not your email address). Click **Save accounts**.
 3. Open **Virtual Desktop** on the headset, select your PC under **Computers** and choose **Connect**.
 4. Check **Overview** on the PC for connection status, latency and the active encoder.
@@ -83,7 +94,7 @@ The 1.0.2 interface and AppImage passed local startup and settings checks. The u
 
 | Version | Changes |
 | --- | --- |
-| **1.0.2** | First public source release. Supports both tested media reader APIs in the 1.34.25 installer. Added local Quest mirroring through scrcpy and ADB, wireless pairing where supported, optional USB setup and a full-capture view. Moved Meta Casting into the same dialog. |
+| **1.0.2** | First public release with source and a Linux AppImage. Supports both tested media reader APIs in the 1.34.25 installer. Added local Quest mirroring through scrcpy and ADB, wireless pairing where supported, optional USB setup and a full-capture view. Moved Meta Casting into the same dialog. |
 | **1.0.1** | Fixed a launch failure caused by looking for Valve’s compatibility libraries in an outdated location. Added Steam library discovery across drives, PC VR setup guidance and a Meta Casting shortcut. |
 | **1.0.0** | First MCW Astriq build with a native Linux sidebar, connection overview, account setup, audio and video controls, diagnostics and the SteamVR bridge. |
 
@@ -93,6 +104,7 @@ You can fork Astriq, study the code, modify it for your own setup or share impro
 
 | Where to look | What you will find |
 | --- | --- |
+| [packaging/public](packaging/public) | Public AppImage launcher, dependency checks and manual packaging script |
 | [native-app](native-app) | Python and Qt interface, settings, clipboard, Quest viewer and tests |
 | [src/VDStreamer](src/VDStreamer) | C# streaming backend, local API, desktop capture, audio and input |
 | [Linux/VR](src/VDStreamer/Linux/VR) | Steam library discovery, OpenXR selection, tracking and video bridge |
